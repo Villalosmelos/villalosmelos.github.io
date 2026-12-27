@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Villa Los Melos</title>
+<meta name="description" content="Villa con piscina en Benerito, La Romana. Day Pass para hasta 60 personas y habitaciones por noche.">
+<meta name="theme-color" content="#7d2433">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Los Melos">
+<meta property="og:title" content="Villa Los Melos">
+<meta property="og:description" content="Villa con piscina en Benerito, La Romana.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="portada">
+  <img src="fotos/piscina.jpg" alt="Piscina y casa de Villa Los Melos">
+  <div><h1>Villa Los Melos</h1><p>Benerito, La Romana</p></div>
+</header>
+<main>
+  <section id="reservar">
+    <h2>Arma tu reserva</h2>
+    <div class="tipos" role="group" aria-label="Tipo de reserva">
+      <button type="button" data-tipo="daypass" aria-pressed="true"><b>Day Pass</b><span>US$300 · hasta 60 personas</span></button>
+      <button type="button" data-tipo="noches" aria-pressed="false"><b>Habitaciones</b><span>US$100 por noche · 2 personas c/u</span></button>
+    </div>
+    <p id="nota" class="nota"></p>
+    <div class="cal">
+      <div class="calcab"><button type="button" id="antes" aria-label="Mes anterior">‹</button><strong id="mes" aria-live="polite"></strong><button type="button" id="despues" aria-label="Mes siguiente">›</button></div>
+      <div class="sem" aria-hidden="true"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i></div>
+      <div id="dias" class="dias"></div>
+      <p id="ayuda" class="ayuda" aria-live="polite"></p>
+    </div>
+    <div class="fila" id="f-habitaciones"><span>Habitaciones</span><div class="paso" data-campo="habitaciones"></div></div>
+    <div class="fila" id="f-dias"><span>Días de piscina y patio<small>US$150 por día, para todo el grupo</small></span><div class="paso" data-campo="dias"></div></div>
+    <p id="sindias" class="nota" role="status" hidden>Sin días marcados, tu reserva cubre solo las noches: no incluye piscina ni patio durante el día.</p>
+    <div class="fila"><span>Personas</span><div class="paso" data-campo="personas"></div></div>
+    <label class="fila" id="f-privacidad"><span>Privacidad total<small>La villa no se renta a otro grupo. +US$200</small></span><input type="checkbox" id="privacidad" role="switch"></label>
+    <label class="fila"><span>Máquina de espuma<small>Se paga aparte. +US$30</small></span><input type="checkbox" id="espuma" role="switch"></label>
+    <label class="campo">Tu nombre<input id="nombre" autocomplete="name" maxlength="60"></label>
+    <div class="cuenta" aria-live="polite"><div id="lineas"></div><div class="total"><span>Total estimado</span><b id="total"></b></div><p id="especial"></p></div>
+    <button type="button" id="enviar" class="principal"></button>
+    <p id="aviso" class="aviso" role="alert"></p>
+    <p class="nota">Tu fecha queda reservada cuando te la confirmemos.</p>
+  </section>
+  <section>
+    <h2>Conoce la villa</h2>
+    <div class="fotos" tabindex="0" aria-label="Fotos de la villa">
+      <figure><img loading="lazy" src="fotos/habitacion.jpg" alt="Habitación con cama grande y techo de madera"><figcaption>Habitaciones</figcaption></figure>
+      <figure><img loading="lazy" src="fotos/choza.jpg" alt="Choza con mesa de madera y área de BBQ"><figcaption>Choza y BBQ</figcaption></figure>
+      <figure><img loading="lazy" src="fotos/cocina.jpg" alt="Cocina equipada"><figcaption>Cocina</figcaption></figure>
+      <figure><img loading="lazy" src="fotos/general.jpg" alt="Vista de la villa, la piscina y el patio"><figcaption>Patio y piscina</figcaption></figure>
+    </div>
+    <h3>El Day Pass incluye</h3>
+    <ul><li>Piscina</li><li>Área de BBQ</li><li>Cocina</li><li>Patio</li><li>Baños</li><li>Juegos para niños</li><li>Mesa de dominó</li></ul>
+    <p class="nota">De 9:00 a. m. a 6:00 p. m., con horario flexible según disponibilidad. No incluye habitaciones.</p>
+  </section>
+  <section>
+    <h2>Cómo llegar</h2>
+    <p>Estamos en Benerito, La Romana.</p>
+    <div class="dos" id="contacto"><a class="boton" id="mapa" target="_blank" rel="noopener">Abrir en Google Maps</a></div>
+  </section>
+  <section id="instalar" hidden><h2>Guárdala en tu celular</h2><p id="comoinstalar"></p><button type="button" class="boton" id="botoninstalar" hidden>Instalar la app</button></section>
+</main>
+<script src="datos.js"></script><script src="tarifa.js"></script><script src="app.js"></script>
+</body>
+</html>
