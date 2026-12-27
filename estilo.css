@@ -47,4 +47,5 @@ figure{flex:0 0 82%;margin:0;scroll-snap-align:start}figure img{width:100%;aspec
 figcaption{padding-top:6px;color:var(--gris)}
 ul{margin:0;padding-left:20px;columns:2}
 .dos{display:grid;gap:10px}.boton{display:grid;place-items:center;width:100%;min-height:52px;padding:0 16px;border:2px solid var(--teja);border-radius:12px;color:var(--teja);background:none;font-weight:700;text-decoration:none}
+footer{padding-top:32px;text-align:center}footer a{display:inline-block;padding:12px;color:var(--gris);font-size:.93rem}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
