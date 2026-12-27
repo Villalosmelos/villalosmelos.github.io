@@ -161,11 +161,23 @@ async function cargarOcupadas() {
 cargarOcupadas();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) cargarOcupadas(); });
 
-// Instalación
-const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-if (!instalada && /iPhone|iPad/.test(navigator.userAgent)) { $("instalar").hidden = false; $("comoinstalar").textContent = "En Safari, toca Compartir y luego «Agregar a inicio»."; }
-addEventListener("beforeinstallprompt", e => {
-  e.preventDefault(); $("instalar").hidden = false; $("comoinstalar").textContent = "Te queda con su ícono, como cualquier app.";
-  $("botoninstalar").hidden = false; $("botoninstalar").onclick = () => { e.prompt(); $("instalar").hidden = true; };
-});
+// Instalación. Android deja instalar con un botón; en iPhone Apple obliga a hacerlo a mano, así que se muestran los pasos.
+const ua = navigator.userAgent;
+const esIphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const dentroDeOtraApp = /Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(ua);
+let instalador = null;
+function pasos() {
+  if (dentroDeOtraApp) return [`Toca los tres puntos de arriba y elige abrir en ${esIphone ? "Safari" : "Chrome"}.`, "Baja otra vez hasta aquí y toca «Instalar la app»."];
+  if (esIphone) return ["Toca el botón Compartir del navegador, el cuadrito con una flecha hacia arriba. Si no lo ves, toca primero los tres puntos.", "Baja y toca «Agregar a inicio».", "Toca «Agregar»."];
+  return ["Toca los tres puntos del navegador.", "Elige «Instalar app» o «Agregar a pantalla principal».", "Confirma."];
+}
+$("instalar").hidden = matchMedia("(display-mode: standalone)").matches || !!navigator.standalone;
+$("comoinstalar").textContent = "Te queda con su ícono, como cualquier app.";
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalador = e; });
+addEventListener("appinstalled", () => { $("instalar").hidden = true; });
+$("botoninstalar").onclick = async () => {
+  if (instalador) { const e = instalador; instalador = null; e.prompt(); if ((await e.userChoice).outcome === "accepted") return; }
+  $("pasos").replaceChildren(...pasos().map(t => { const li = document.createElement("li"); li.textContent = t; return li; }));
+  $("pasos").hidden = false; $("pasos").scrollIntoView({ block: "center" });
+};
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
