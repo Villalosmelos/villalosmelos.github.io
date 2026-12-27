@@ -79,8 +79,9 @@ function pintar() {
   document.querySelectorAll("[data-tipo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tipo === r.tipo));
   const n = r.tipo === "noches";
   $("f-habitaciones").hidden = $("f-privacidad").hidden = !n; $("f-dias").hidden = !n || !cantNoches();
-  $("sindias").hidden = !n || !cantNoches() || r.dias >= cantNoches();
-  $("sindias").textContent = r.dias >= cantNoches() - 1
+  $("sindias").hidden = !n || !cantNoches();
+  $("sindias").textContent = r.dias >= cantNoches() ? "El último día te quedas hasta las 6:00 p. m."
+    : r.dias === cantNoches() - 1
     ? "El último día sales a las 9:00 a. m. Si quieres quedarte ese día completo, agrégalo."
     : "Los días que no agregues, sales a las 9:00 a. m. y vuelves a entrar de 8:00 a 9:00 p. m.";
   $("l-personas").textContent = n ? "Personas que duermen" : "Personas";
@@ -109,7 +110,7 @@ function mensaje() {
     "Hola, quiero reservar en Villa Los Melos.",
     "Nombre: " + $("nombre").value.trim(),
     n ? "Habitaciones: " + r.habitaciones : "Day Pass",
-    n ? `Llegada: ${larga(r.entrada)}, de 8:00 a 9:00 p. m.\nSalida: ${larga(r.salida)}, ${r.dias >= cantNoches() ? "con el día completo" : "9:00 a. m."}` : "Fecha: " + larga(r.entrada) + (conHuespedes() ? " (hay huéspedes ese día)" : ""),
+    n ? `Llegada: ${larga(r.entrada)}, de 8:00 a 9:00 p. m.\nSalida: ${larga(r.salida)}, ${r.dias >= cantNoches() ? "6:00 p. m. (día completo)" : "9:00 a. m."}` : "Fecha: " + larga(r.entrada) + (conHuespedes() ? " (hay huéspedes ese día)" : ""),
     "Personas: " + r.personas,
     ...($("evento").value ? ["Motivo: " + $("evento").value] : []),
     ...c.lineas.map(([t, v]) => `- ${t}: ${dinero(v)}`),
