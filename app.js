@@ -4,8 +4,13 @@ const r = { tipo: "daypass", entrada: null, salida: null, habitaciones: 1, dias:
 let mes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 const larga = s => deIso(s).toLocaleDateString("es-DO", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 const cantNoches = () => r.entrada && r.salida ? noches(r.entrada, r.salida) : 0;
+const ocup = () => leerOcupadas(VILLA.ocupadas);
+// Habitaciones que quedan en las fechas elegidas
+const quedan = () => r.tipo === "noches" && r.entrada ? libresEnRango(r.entrada, r.salida || sumar(r.entrada, 1), ocup()) : TARIFA.maxHabitaciones;
+// El Day Pass es exclusivo: basta una habitación rentada para que no se pueda.
+const sirve = (m, d) => r.tipo === "daypass" ? libres(m, d) === TARIFA.maxHabitaciones : libres(m, d) > 0;
 const limites = () => ({
-  habitaciones: [1, TARIFA.maxHabitaciones],
+  habitaciones: [1, Math.max(1, quedan())],
   dias: [0, cantNoches() ? cantNoches() + 1 : 0],
   personas: [1, r.tipo === "daypass" ? TARIFA.maxDayPass : r.habitaciones * TARIFA.porHabitacion],
 });
@@ -14,7 +19,7 @@ function elegir(d) {
   $("aviso").textContent = "";
   if (r.tipo === "daypass") { r.entrada = d; r.salida = null; }
   else if (!r.entrada || r.salida || d <= r.entrada) { r.entrada = d; r.salida = null; }
-  else if (rangoLibre(r.entrada, d, VILLA.ocupadas)) r.salida = d;
+  else if (libresEnRango(r.entrada, d, ocup()) > 0) r.salida = d;
   else { r.entrada = d; r.salida = null; $("aviso").textContent = "Hay noches ocupadas entre esas fechas. Elige otra salida."; }
   pintar();
 }
@@ -24,18 +29,21 @@ function calendario() {
   $("antes").disabled = iso(mes) <= hoy;
   const caja = $("dias"), foco = document.activeElement?.dataset?.dia;
   caja.replaceChildren();
+  const m = ocup();
+  $("ley-pocas").hidden = r.tipo === "daypass";
   const hueco = (mes.getDay() + 6) % 7, cuantos = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
   for (let i = 1; i <= cuantos; i++) {
     const d = iso(new Date(mes.getFullYear(), mes.getMonth(), i)), b = document.createElement("button");
     b.type = "button"; b.textContent = i; b.dataset.dia = d;
     if (i === 1) b.style.gridColumnStart = hueco + 1;
-    const ocupado = VILLA.ocupadas.includes(d);
-    const comoSalida = r.tipo === "noches" && r.entrada && !r.salida && d > r.entrada && rangoLibre(r.entrada, d, VILLA.ocupadas);
+    const ocupado = !sirve(m, d), pocas = !ocupado && libres(m, d) < TARIFA.maxHabitaciones;
+    const comoSalida = r.tipo === "noches" && r.entrada && !r.salida && d > r.entrada && libresEnRango(r.entrada, d, m) > 0;
     b.disabled = d < hoy || (ocupado && !comoSalida);
     const sel = d === r.entrada || d === r.salida;
     if (sel) b.className = "sel"; else if (r.salida && d > r.entrada && d < r.salida) b.className = "medio";
     if (ocupado && d >= hoy && !sel) b.classList.add("ocupado");
-    b.setAttribute("aria-label", larga(d) + (ocupado ? ", no disponible" : "")); b.setAttribute("aria-pressed", sel);
+    if (pocas && d >= hoy && !sel && !b.className) b.classList.add("pocas");
+    b.setAttribute("aria-label", larga(d) + (ocupado ? ", no disponible" : pocas ? `, quedan ${libres(m, d)} habitaciones` : "")); b.setAttribute("aria-pressed", sel);
     b.onclick = () => elegir(d);
     caja.append(b);
     if (d === foco) b.focus({ preventScroll: true });
@@ -48,6 +56,12 @@ function calendario() {
 
 function pintar() {
   const L = limites();
+  const q = quedan(), conOtros = r.tipo === "noches" && q < TARIFA.maxHabitaciones;
+  // Si ya hay otro grupo esas noches no se puede vender privacidad.
+  if (conOtros) r.privacidad = $("privacidad").checked = false;
+  $("privacidad").disabled = conOtros;
+  $("quedan").hidden = !conOtros;
+  $("quedan").textContent = conOtros ? `${q === 1 ? "Queda 1 habitación" : `Quedan ${q} habitaciones`} en esas fechas. Hay otro grupo en la villa, así que no se puede pedir privacidad total.` : "";
   for (const c in L) r[c] = Math.min(Math.max(r[c], L[c][0]), L[c][1]);
   document.querySelectorAll("[data-tipo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tipo === r.tipo));
   const n = r.tipo === "noches";
@@ -62,10 +76,14 @@ function pintar() {
   const c = calcular({ ...r, noches: cantNoches() || 1 }, TARIFA);
   $("lineas").replaceChildren(...c.lineas.map(([t, v]) => {
     const d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
-    a.textContent = t; b.textContent = "US$" + v; d.append(a, b); return d;
+    a.textContent = t; b.textContent = dinero(v); d.append(a, b); return d;
   }));
-  $("total").textContent = "US$" + c.total;
-  $("especial").textContent = c.especial ? "Te toca un precio especial por habitación. Te lo decimos al confirmar." : "";
+  $("total").textContent = dinero(c.total);
+  $("deposito").replaceChildren(...[[`Depósito para apartar (${TARIFA.deposito * 100}%)`, c.deposito], ["Pagas al llegar", c.resto]].map(([t, v]) => {
+    const d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
+    a.textContent = t; b.textContent = dinero(v); d.append(a, b); return d;
+  }));
+  $("especial").textContent = c.especial ? "Te toca un precio especial por habitación. Te lo decimos al confirmar, y el depósito se ajusta." : "";
 }
 
 function mensaje() {
@@ -76,9 +94,11 @@ function mensaje() {
     n ? "Habitaciones: " + r.habitaciones : "Day Pass",
     n ? `Llegada: ${larga(r.entrada)}\nSalida: ${larga(r.salida)}` : "Fecha: " + larga(r.entrada),
     "Personas: " + r.personas,
-    ...c.lineas.map(([t, v]) => `- ${t}: US$${v}`),
+    ...c.lineas.map(([t, v]) => `- ${t}: ${dinero(v)}`),
     ...(n && !r.dias ? ["- Sin días de piscina y patio"] : []),
-    "Total estimado: US$" + c.total + (c.especial ? " (falta aplicar el precio especial)" : ""),
+    "Total estimado: " + dinero(c.total) + (c.especial ? " (falta aplicar el precio especial)" : ""),
+    `Depósito (${TARIFA.deposito * 100}%): ${dinero(c.deposito)}`,
+    "Al llegar: " + dinero(c.resto),
   ].join("\n");
 }
 function enlace() {
@@ -99,7 +119,7 @@ document.querySelectorAll(".paso").forEach(p => {
 });
 document.querySelectorAll("[data-tipo]").forEach(b => b.onclick = () => {
   if (r.tipo === b.dataset.tipo) return;
-  r.tipo = b.dataset.tipo; r.salida = null; r.dias = 0; r.personas = r.tipo === "daypass" ? 10 : 2; $("aviso").textContent = ""; pintar();
+  r.tipo = b.dataset.tipo; r.salida = null; if (r.entrada && !sirve(ocup(), r.entrada)) r.entrada = null; r.dias = 0; r.personas = r.tipo === "daypass" ? 10 : 2; $("aviso").textContent = ""; pintar();
 });
 $("antes").onclick = () => { mes = new Date(mes.getFullYear(), mes.getMonth() - 1, 1); calendario(); };
 $("despues").onclick = () => { mes = new Date(mes.getFullYear(), mes.getMonth() + 1, 1); calendario(); };
@@ -118,7 +138,7 @@ async function cargarOcupadas() {
     if (!f.ok) throw 0;
     VILLA.ocupadas = await f.json();
   } catch { if (!VILLA.ocupadas.length) $("aviso").textContent = "No pudimos cargar las fechas ocupadas. Te confirmamos la tuya por WhatsApp."; return; }
-  const choca = r.entrada && (r.salida ? !rangoLibre(r.entrada, r.salida, VILLA.ocupadas) : VILLA.ocupadas.includes(r.entrada));
+  const choca = r.entrada && (r.salida ? quedan() < 1 : !sirve(ocup(), r.entrada));
   if (choca) { r.entrada = r.salida = null; $("aviso").textContent = "Esa fecha ya no está disponible. Elige otra."; }
   pintar();
 }

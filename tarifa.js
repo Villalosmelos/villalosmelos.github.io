@@ -12,15 +12,30 @@ function calcular(r, T) {
   // El Day Pass ya es exclusivo: la privacidad solo se cobra con habitaciones.
   if (r.privacidad && r.tipo === "noches") lineas.push(["Privacidad total", T.privacidad]);
   if (r.espuma) lineas.push(["Máquina de espuma", T.espuma]);
-  return { lineas, total: lineas.reduce((s, l) => s + l[1], 0), especial };
+  const total = lineas.reduce((s, l) => s + l[1], 0), deposito = Math.round(total * T.deposito * 100) / 100;
+  return { lineas, total, especial, deposito, resto: total - deposito };
 }
+const dinero = n => "US$" + (Number.isInteger(n) ? n : n.toFixed(2));
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const deIso = s => { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
 const sumar = (s, n) => { const d = deIso(s); d.setDate(d.getDate() + n); return iso(d); };
 const noches = (a, b) => Math.round((deIso(b) - deIso(a)) / 864e5);
-// La salida puede caer en un día ocupado: solo cuentan las noches dormidas.
-function rangoLibre(a, b, ocupadas) {
-  for (let d = a; d < b; d = sumar(d, 1)) if (ocupadas.includes(d)) return false;
-  return true;
+// ocupadas.json: "2027-01-05" es la villa cerrada ese día; "2027-01-05:2" son 2 habitaciones rentadas esa noche.
+const HAB = 4;
+function leerOcupadas(lista) {
+  const m = new Map();
+  for (const x of lista) {
+    const [d, n] = String(x).split(":");
+    if (/^\d{4}-\d\d-\d\d$/.test(d)) m.set(d, Math.max(m.get(d) || 0, n === undefined ? HAB : Math.min(HAB, Number(n) || 0)));
+  }
+  return m;
 }
-if (typeof module !== "undefined") module.exports = { calcular, iso, deIso, sumar, noches, rangoLibre };
+const escribirOcupadas = m => [...m].filter(([, n]) => n > 0).map(([d, n]) => n >= HAB ? d : `${d}:${n}`).sort();
+const libres = (m, d) => HAB - (m.get(d) || 0);
+// Habitaciones libres en toda la estadía. El día de salida no cuenta: solo las noches dormidas.
+function libresEnRango(a, b, m) {
+  let min = HAB;
+  for (let d = a; d < b; d = sumar(d, 1)) min = Math.min(min, libres(m, d));
+  return min;
+}
+if (typeof module !== "undefined") module.exports = { calcular, iso, deIso, sumar, noches, dinero, leerOcupadas, escribirOcupadas, libres, libresEnRango };

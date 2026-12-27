@@ -23,12 +23,17 @@
       <p><button class="principal">Entrar</button></p>
     </form>
     <div id="panel" hidden>
-      <p>Toca un día para marcarlo como ocupado. Tócalo otra vez para dejarlo libre.</p>
+      <fieldset class="marcas"><legend>1. Elige qué vas a marcar</legend>
+        <button type="button" data-n="4">Todo ocupado</button><button type="button" data-n="0">Libre</button>
+        <button type="button" data-n="1">1 hab.</button><button type="button" data-n="2">2 hab.</button><button type="button" data-n="3">3 hab.</button>
+      </fieldset>
+      <p id="explica" class="nota" aria-live="polite"></p>
+      <p><b>2. Toca los días</b></p>
       <div class="cal">
         <div class="calcab"><button type="button" id="antes" aria-label="Mes anterior">‹</button><strong id="mes" aria-live="polite"></strong><button type="button" id="despues" aria-label="Mes siguiente">›</button></div>
         <div class="sem" aria-hidden="true"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i></div>
         <div id="dias" class="dias"></div>
-        <p class="leyenda"><i aria-hidden="true"></i>Ocupado</p>
+        <p class="leyenda"><i aria-hidden="true"></i>Todo ocupado<span><i class="pocas" aria-hidden="true"></i>Habitaciones rentadas</span></p>
       </div>
       <p id="cambios" class="nota" aria-live="polite"></p>
       <button type="button" id="guardar" class="principal">Guardar cambios</button>
