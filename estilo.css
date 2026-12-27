@@ -18,7 +18,7 @@ h3{margin:22px 0 8px;font-size:1.1rem}
 .tipos b,.tipos span{display:block}.tipos span{font-size:.86rem;line-height:1.35;color:var(--gris);margin-top:3px}
 .tipos [aria-pressed=true]{border-color:var(--agua);background:var(--aguaclara)}.tipos [aria-pressed=true] span{color:var(--tinta)}
 .nota,.ayuda{color:var(--gris);font-size:.93rem;margin:12px 0}
-#sindias{margin:0 0 14px;color:var(--teja);font-weight:600}
+#sindias{margin:0 0 14px}
 .cal{margin:18px 0 6px}.calcab{display:flex;justify-content:space-between;align-items:center}
 .calcab strong::first-letter{text-transform:uppercase}.calcab strong{display:block}
 .calcab button,.paso button{width:44px;height:44px;border:1px solid var(--linea);background:#fff;border-radius:50%;font-size:1.4rem;line-height:1}

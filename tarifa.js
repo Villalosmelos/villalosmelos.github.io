@@ -6,7 +6,7 @@ function calcular(r, T) {
     lineas.push(["Day Pass, villa completa", T.dayPass]);
   } else {
     lineas.push([`${r.habitaciones} hab. × ${r.noches} ${r.noches === 1 ? "noche" : "noches"}`, r.habitaciones * r.noches * T.habitacionNoche]);
-    if (r.dias > 0) lineas.push([`${r.dias} ${r.dias === 1 ? "día" : "días"} de estadía diurna`, r.dias * T.diaHuesped]);
+    if (r.dias > 0) lineas.push([`${r.dias} ${r.dias === 1 ? "día" : "días"} con amigos invitados`, r.dias * T.diaHuesped]);
     especial = r.habitaciones >= 3 || r.noches >= 3;
   }
   // El Day Pass ya es exclusivo: la privacidad solo se cobra con habitaciones.

@@ -1,5 +1,5 @@
 // Primero internet, para que precios y fechas estén al día; la copia guardada es solo para cuando no hay señal.
-const C = "villa-8", BASE = ["./", "estilo.css", "datos.js", "ocupadas.json", "tarifa.js", "app.js", "manifest.webmanifest", "fotos/piscina.jpg", "icono-192.png"];
+const C = "villa-9", BASE = ["./", "estilo.css", "datos.js", "ocupadas.json", "tarifa.js", "app.js", "manifest.webmanifest", "fotos/piscina.jpg", "icono-192.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(BASE))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener("fetch", e => {

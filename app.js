@@ -67,7 +67,7 @@ function pintar() {
   const n = r.tipo === "noches";
   $("f-habitaciones").hidden = $("f-privacidad").hidden = !n; $("f-dias").hidden = !n || !cantNoches();
   $("sindias").hidden = !n || !cantNoches() || r.dias > 0;
-  $("nota").textContent = n ? "La tarifa cubre la noche. El patio, la cocina y las áreas comunes son compartidos." : "La villa es solo para tu grupo ese día: patio, cocina y áreas comunes, sin habitaciones.";
+  $("nota").textContent = n ? "Incluye piscina, patio, cocina y áreas comunes, compartidos con otros huéspedes." : "La villa es solo para tu grupo ese día: patio, cocina y áreas comunes, sin habitaciones.";
   document.querySelectorAll(".paso").forEach(p => {
     const c = p.dataset.campo, [menos, val, mas] = p.children;
     val.textContent = r[c]; menos.disabled = r[c] <= L[c][0]; mas.disabled = r[c] >= L[c][1];
@@ -95,7 +95,7 @@ function mensaje() {
     n ? `Llegada: ${larga(r.entrada)}\nSalida: ${larga(r.salida)}` : "Fecha: " + larga(r.entrada),
     "Personas: " + r.personas,
     ...c.lineas.map(([t, v]) => `- ${t}: ${dinero(v)}`),
-    ...(n && !r.dias ? ["- Sin días de piscina y patio"] : []),
+    ...(n && !r.dias ? ["- Sin amigos invitados"] : []),
     "Total estimado: " + dinero(c.total) + (c.especial ? " (falta aplicar el precio especial)" : ""),
     `Depósito (${TARIFA.deposito * 100}%): ${dinero(c.deposito)}`,
     "Al llegar: " + dinero(c.resto),
@@ -113,7 +113,7 @@ function falta() {
 }
 
 document.querySelectorAll(".paso").forEach(p => {
-  const c = p.dataset.campo, nombre = { habitaciones: "habitaciones", dias: "días", personas: "personas" }[c];
+  const c = p.dataset.campo, nombre = { habitaciones: "habitaciones", dias: "días con amigos", personas: "personas" }[c];
   const boton = (s, delta, txt) => { const b = document.createElement("button"); b.type = "button"; b.textContent = s; b.setAttribute("aria-label", `${txt} ${nombre}`); b.onclick = () => { r[c] += delta; pintar(); }; return b; };
   p.append(boton("−", -1, "Menos"), document.createElement("output"), boton("+", 1, "Más"));
 });
