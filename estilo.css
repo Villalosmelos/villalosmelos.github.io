@@ -31,7 +31,7 @@ button:disabled,input:disabled{opacity:.35}
 .dias .pocas,.leyenda .pocas{background:#fbe9c3;color:#5d3f00;text-decoration:none}.leyenda span{display:flex;align-items:center;gap:8px;margin-left:12px}.leyenda b{font-weight:400}
 .dias small{display:block;font-size:.68rem;line-height:1}
 .marcas{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;border:0;margin:0 0 6px;padding:0}.marcas legend{margin-bottom:8px;font-weight:600}
-.marcas button{grid-column:span 2;min-height:48px;border:2px solid var(--linea);border-radius:10px;background:#fff;font-size:.95rem}.marcas button:nth-of-type(-n+2){grid-column:span 3}
+.marcas button{grid-column:span 2;min-height:48px;border:2px solid var(--linea);border-radius:10px;background:#fff;font-size:.95rem}
 .marcas [aria-pressed=true]{border-color:var(--agua);background:var(--aguaclara);font-weight:700}
 .dias .medio{background:var(--aguaclara);border-radius:0}.dias .sel{background:var(--agua);color:#fff;font-weight:700}
 .fila{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:68px;border-top:1px solid var(--linea)}

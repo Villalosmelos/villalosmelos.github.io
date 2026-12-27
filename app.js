@@ -7,8 +7,16 @@ const cantNoches = () => r.entrada && r.salida ? noches(r.entrada, r.salida) : 0
 const ocup = () => leerOcupadas(VILLA.ocupadas);
 // Habitaciones que quedan en las fechas elegidas
 const quedan = () => r.tipo === "noches" && r.entrada ? libresEnRango(r.entrada, r.salida || sumar(r.entrada, 1), ocup()) : TARIFA.maxHabitaciones;
-// Con 1 a 3 habitaciones rentadas el Day Pass sigue abierto. Si pagaron privacidad total, el día se marca como todo ocupado.
-const sirve = (m, d) => libres(m, d) > 0;
+// Con 1 a 3 habitaciones rentadas el Day Pass sigue abierto, y con un Day Pass se pueden rentar habitaciones esa noche.
+// Si pagaron privacidad total, el día se marca como todo ocupado.
+const sirve = (m, d) => libres(m, d) > 0 && !(r.tipo === "daypass" && conPase(m, d));
+const entraTarde = () => r.tipo === "noches" && r.entrada && conPase(ocup(), r.entrada);
+// Day Pass de otro grupo en un día intermedio de la estadía
+function paseEnMedio() {
+  if (r.tipo !== "noches" || !r.salida) return false;
+  for (let d = sumar(r.entrada, 1), m = ocup(); d < r.salida; d = sumar(d, 1)) if (conPase(m, d)) return true;
+  return false;
+}
 const conHuespedes = () => r.tipo === "daypass" && r.entrada && libres(ocup(), r.entrada) < TARIFA.maxHabitaciones;
 const limites = () => ({
   habitaciones: [1, Math.max(1, quedan())],
@@ -57,12 +65,17 @@ function calendario() {
 
 function pintar() {
   const L = limites();
-  const q = quedan(), conOtros = r.tipo === "noches" && q < TARIFA.maxHabitaciones;
+  const q = quedan(), pocas = r.tipo === "noches" && q < TARIFA.maxHabitaciones, medio = paseEnMedio(), conOtros = pocas || medio;
   // Si ya hay otro grupo esas noches no se puede vender privacidad.
   if (conOtros) r.privacidad = $("privacidad").checked = false;
   $("privacidad").disabled = conOtros;
-  $("quedan").hidden = !conOtros;
-  $("quedan").textContent = conOtros ? `${q === 1 ? "Queda 1 habitación" : `Quedan ${q} habitaciones`} en esas fechas. Hay otro grupo en la villa, así que no se puede pedir privacidad total.` : "";
+  $("quedan").hidden = !conOtros && !entraTarde();
+  $("quedan").textContent = [
+    pocas && `${q === 1 ? "Queda 1 habitación" : `Quedan ${q} habitaciones`} en esas fechas.`,
+    entraTarde() && "El día de tu llegada hay un Day Pass: entras cuando salga ese grupo, después de las 6:00 p. m.",
+    medio && "Durante tu estadía habrá un grupo de Day Pass en las áreas comunes.",
+    conOtros && "Hay otro grupo en la villa, así que no se puede pedir privacidad total.",
+  ].filter(Boolean).join(" ");
   for (const c in L) r[c] = Math.min(Math.max(r[c], L[c][0]), L[c][1]);
   document.querySelectorAll("[data-tipo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tipo === r.tipo));
   const n = r.tipo === "noches";
@@ -84,7 +97,7 @@ function pintar() {
     const d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
     a.textContent = t; b.textContent = dinero(v); d.append(a, b); return d;
   }));
-  $("cancelacion").textContent = `Si cancelas, se cobra el ${TARIFA.cancelacion * 100}% del total (${dinero(c.cancelar)}) y te devolvemos el resto de tu depósito (${dinero(c.devolver)}).`;
+  $("cancelacion").textContent = `Puedes cancelar en cualquier momento. Si cancelas, se cobra el ${TARIFA.cancelacion * 100}% del total (${dinero(c.cancelar)}) y te devolvemos el resto de tu depósito (${dinero(c.devolver)}).`;
   $("especial").textContent = c.especial ? "Te toca un precio especial por habitación. Te lo decimos al confirmar, y el depósito se ajusta." : "";
 }
 
@@ -94,7 +107,7 @@ function mensaje() {
     "Hola, quiero reservar en Villa Los Melos.",
     "Nombre: " + $("nombre").value.trim(),
     n ? "Habitaciones: " + r.habitaciones : "Day Pass",
-    n ? `Llegada: ${larga(r.entrada)}\nSalida: ${larga(r.salida)}` : "Fecha: " + larga(r.entrada) + (conHuespedes() ? " (hay huéspedes ese día)" : ""),
+    n ? `Llegada: ${larga(r.entrada)}${entraTarde() ? " (después del Day Pass, 6:00 p. m.)" : ""}\nSalida: ${larga(r.salida)}` : "Fecha: " + larga(r.entrada) + (conHuespedes() ? " (hay huéspedes ese día)" : ""),
     "Personas: " + r.personas,
     ...c.lineas.map(([t, v]) => `- ${t}: ${dinero(v)}`),
     ...(n && !r.dias ? ["- Sin amigos invitados"] : []),
