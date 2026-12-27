@@ -43,6 +43,8 @@
     <label class="fila" id="f-privacidad"><span>Privacidad total<small>La villa no se renta a otro grupo. +US$200</small></span><input type="checkbox" id="privacidad" role="switch"></label>
     <label class="fila"><span>Máquina de espuma<small>Se paga aparte. +US$30</small></span><input type="checkbox" id="espuma" role="switch"></label>
     <label class="campo">Tu nombre<input id="nombre" autocomplete="name" maxlength="60"></label>
+    <label class="campo">¿Qué van a celebrar? (opcional)<select id="evento"><option value="">Elige una opción</option><option>Cumpleaños</option><option>Reunión familiar</option><option>Día con amigos</option><option>Boda o compromiso</option><option>Actividad de trabajo o iglesia</option><option>Descanso</option><option>Otro</option></select></label>
+    <label class="campo">Comentarios (opcional)<textarea id="comentarios" rows="3" maxlength="300" placeholder="Ej.: llevamos niños, queremos decoración"></textarea></label>
     <div class="cuenta" aria-live="polite"><div id="lineas"></div><div class="total"><span>Total estimado</span><b id="total"></b></div><div id="deposito"></div><p id="especial"></p></div>
     <button type="button" id="enviar" class="principal"></button>
     <p id="aviso" class="aviso" role="alert"></p>
@@ -52,10 +54,10 @@
   <section>
     <h2>Conoce la villa</h2>
     <div class="fotos" tabindex="0" aria-label="Fotos de la villa">
-      <figure><img loading="lazy" src="fotos/habitacion.jpg" alt="Habitación con cama grande y techo de madera"><figcaption>Habitaciones</figcaption></figure>
-      <figure><img loading="lazy" src="fotos/choza.jpg" alt="Choza con mesa de madera y área de BBQ"><figcaption>Choza y BBQ</figcaption></figure>
-      <figure><img loading="lazy" src="fotos/cocina.jpg" alt="Cocina equipada"><figcaption>Cocina</figcaption></figure>
-      <figure><img loading="lazy" src="fotos/general.jpg" alt="Vista de la villa, la piscina y el patio"><figcaption>Patio y piscina</figcaption></figure>
+      <figure><button type="button" class="abrir"><img loading="lazy" src="fotos/habitacion.jpg" alt="Habitación con cama grande y techo de madera"></button><figcaption>Habitaciones</figcaption></figure>
+      <figure><button type="button" class="abrir"><img loading="lazy" src="fotos/choza.jpg" alt="Choza con mesa de madera y área de BBQ"></button><figcaption>Choza y BBQ</figcaption></figure>
+      <figure><button type="button" class="abrir"><img loading="lazy" src="fotos/cocina.jpg" alt="Cocina equipada"></button><figcaption>Cocina</figcaption></figure>
+      <figure><button type="button" class="abrir"><img loading="lazy" src="fotos/general.jpg" alt="Vista de la villa, la piscina y el patio"></button><figcaption>Patio y piscina</figcaption></figure>
     </div>
     <h3>El Day Pass incluye</h3>
     <ul><li>Piscina</li><li>Área de BBQ</li><li>Cocina</li><li>Patio</li><li>Baños</li><li>Juegos para niños</li><li>Mesa de dominó</li></ul>
@@ -69,6 +71,7 @@
   <section id="instalar" hidden><h2>Guárdala en tu celular</h2><p id="comoinstalar"></p><button type="button" class="boton" id="botoninstalar">Instalar la app</button><ol id="pasos" role="status" hidden></ol></section>
 <footer><a href="panel.html">Administrar fechas</a></footer>
 </main>
+<dialog id="visor" aria-label="Fotos en grande"><button type="button" id="cerrar" aria-label="Cerrar">×</button><div id="tira"></div></dialog>
 <script src="datos.js"></script><script src="tarifa.js"></script><script src="app.js"></script>
 </body>
 </html>

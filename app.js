@@ -109,12 +109,14 @@ function mensaje() {
     n ? "Habitaciones: " + r.habitaciones : "Day Pass",
     n ? `Llegada: ${larga(r.entrada)}${entraTarde() ? " (después del Day Pass, 6:00 p. m.)" : ""}\nSalida: ${larga(r.salida)}` : "Fecha: " + larga(r.entrada) + (conHuespedes() ? " (hay huéspedes ese día)" : ""),
     "Personas: " + r.personas,
+    ...($("evento").value ? ["Motivo: " + $("evento").value] : []),
     ...c.lineas.map(([t, v]) => `- ${t}: ${dinero(v)}`),
     ...(n && !r.dias ? ["- Sin amigos invitados"] : []),
     "Total estimado: " + dinero(c.total) + (c.especial ? " (falta aplicar el precio especial)" : ""),
     `Depósito (${TARIFA.deposito * 100}%): ${dinero(c.deposito)}`,
     "Al llegar: " + dinero(c.resto),
     `Si cancelo: se cobra ${dinero(c.cancelar)} (${TARIFA.cancelacion * 100}% del total) y me devuelven ${dinero(c.devolver)}`,
+    ...($("comentarios").value.trim() ? ["Comentarios: " + $("comentarios").value.trim()] : []),
   ].join("\n");
 }
 function enlace() {
@@ -160,6 +162,24 @@ async function cargarOcupadas() {
 }
 cargarOcupadas();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) cargarOcupadas(); });
+
+// Fotos en grande: se pasan deslizando
+const visor = $("visor");
+document.querySelectorAll(".abrir").forEach((b, i) => {
+  const pie = b.nextElementSibling.textContent;
+  b.setAttribute("aria-label", "Ver en grande: " + pie);
+  b.onclick = () => {
+    if (!$("tira").children.length) $("tira").append(...[...document.querySelectorAll(".abrir")].map(x => {
+      const d = document.createElement("div"), f = document.createElement("img"), p = document.createElement("p"), o = x.querySelector("img");
+      f.src = o.src; f.alt = o.alt; p.textContent = x.nextElementSibling.textContent; d.append(f, p); return d;
+    }));
+    visor.showModal(); document.body.style.overflow = "hidden"; $("tira").scrollLeft = i * $("tira").clientWidth;
+  };
+});
+$("cerrar").onclick = () => visor.close();
+$("tira").onclick = e => { if (e.target.tagName === "DIV") visor.close(); };
+visor.onclose = () => { document.body.style.overflow = ""; };
+visor.onkeydown = e => { const p = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (p) $("tira").scrollBy({ left: p * $("tira").clientWidth }); };
 
 // Instalación. Android deja instalar con un botón; en iPhone Apple obliga a hacerlo a mano, así que se muestran los pasos.
 const ua = navigator.userAgent;
