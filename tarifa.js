@@ -13,7 +13,8 @@ function calcular(r, T) {
   if (r.privacidad && r.tipo === "noches") lineas.push(["Privacidad total", T.privacidad]);
   if (r.espuma) lineas.push(["Máquina de espuma", T.espuma]);
   const total = lineas.reduce((s, l) => s + l[1], 0), deposito = Math.round(total * T.deposito * 100) / 100;
-  return { lineas, total, especial, deposito, resto: total - deposito };
+  const cancelar = Math.round(total * T.cancelacion * 100) / 100;
+  return { lineas, total, especial, deposito, resto: total - deposito, cancelar, devolver: deposito - cancelar };
 }
 const dinero = n => "US$" + (Number.isInteger(n) ? n : n.toFixed(2));
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

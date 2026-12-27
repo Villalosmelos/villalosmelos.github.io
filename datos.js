@@ -8,5 +8,5 @@ const VILLA = {
   // Se llena sola desde ocupadas.json, que se edita con panel.html. En habitaciones, cada fecha es la noche de ese día.
   ocupadas: [],
 };
-const TARIFA = { dayPass: 300, habitacionNoche: 100, diaHuesped: 150, privacidad: 200, espuma: 30, maxDayPass: 60, porHabitacion: 2, maxHabitaciones: 4, deposito: 0.75 };
+const TARIFA = { dayPass: 300, habitacionNoche: 100, diaHuesped: 150, privacidad: 200, espuma: 30, maxDayPass: 60, porHabitacion: 2, maxHabitaciones: 4, deposito: 0.75, cancelacion: 0.25 };
 if (typeof module !== "undefined") module.exports = { VILLA, TARIFA };

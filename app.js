@@ -7,8 +7,9 @@ const cantNoches = () => r.entrada && r.salida ? noches(r.entrada, r.salida) : 0
 const ocup = () => leerOcupadas(VILLA.ocupadas);
 // Habitaciones que quedan en las fechas elegidas
 const quedan = () => r.tipo === "noches" && r.entrada ? libresEnRango(r.entrada, r.salida || sumar(r.entrada, 1), ocup()) : TARIFA.maxHabitaciones;
-// El Day Pass es exclusivo: basta una habitación rentada para que no se pueda.
-const sirve = (m, d) => r.tipo === "daypass" ? libres(m, d) === TARIFA.maxHabitaciones : libres(m, d) > 0;
+// Con 1 a 3 habitaciones rentadas el Day Pass sigue abierto. Si pagaron privacidad total, el día se marca como todo ocupado.
+const sirve = (m, d) => libres(m, d) > 0;
+const conHuespedes = () => r.tipo === "daypass" && r.entrada && libres(ocup(), r.entrada) < TARIFA.maxHabitaciones;
 const limites = () => ({
   habitaciones: [1, Math.max(1, quedan())],
   dias: [0, cantNoches() ? cantNoches() + 1 : 0],
@@ -30,7 +31,7 @@ function calendario() {
   const caja = $("dias"), foco = document.activeElement?.dataset?.dia;
   caja.replaceChildren();
   const m = ocup();
-  $("ley-pocas").hidden = r.tipo === "daypass";
+  $("ley-texto").textContent = r.tipo === "daypass" ? "Hay huéspedes ese día" : "Quedan pocas habitaciones";
   const hueco = (mes.getDay() + 6) % 7, cuantos = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
   for (let i = 1; i <= cuantos; i++) {
     const d = iso(new Date(mes.getFullYear(), mes.getMonth(), i)), b = document.createElement("button");
@@ -43,13 +44,13 @@ function calendario() {
     if (sel) b.className = "sel"; else if (r.salida && d > r.entrada && d < r.salida) b.className = "medio";
     if (ocupado && d >= hoy && !sel) b.classList.add("ocupado");
     if (pocas && d >= hoy && !sel && !b.className) b.classList.add("pocas");
-    b.setAttribute("aria-label", larga(d) + (ocupado ? ", no disponible" : pocas ? `, quedan ${libres(m, d)} habitaciones` : "")); b.setAttribute("aria-pressed", sel);
+    b.setAttribute("aria-label", larga(d) + (ocupado ? ", no disponible" : pocas ? (r.tipo === "daypass" ? ", hay huéspedes ese día" : `, quedan ${libres(m, d)} habitaciones`) : "")); b.setAttribute("aria-pressed", sel);
     b.onclick = () => elegir(d);
     caja.append(b);
     if (d === foco) b.focus({ preventScroll: true });
   }
   $("ayuda").textContent = r.tipo === "daypass"
-    ? (r.entrada ? larga(r.entrada) : "Elige el día.")
+    ? (!r.entrada ? "Elige el día." : `${larga(r.entrada)}. ${conHuespedes() ? "Ese día hay huéspedes en las habitaciones, así que compartes las áreas comunes con ellos." : "La villa es solo para tu grupo."}`)
     : !r.entrada ? "Elige el día de llegada." : !r.salida ? `Llegada: ${larga(r.entrada)}. Ahora elige la salida.`
     : `${larga(r.entrada)} a ${larga(r.salida)}, ${cantNoches()} ${cantNoches() === 1 ? "noche" : "noches"}`;
 }
@@ -67,7 +68,7 @@ function pintar() {
   const n = r.tipo === "noches";
   $("f-habitaciones").hidden = $("f-privacidad").hidden = !n; $("f-dias").hidden = !n || !cantNoches();
   $("sindias").hidden = !n || !cantNoches() || r.dias > 0;
-  $("nota").textContent = n ? "Incluye piscina, patio, cocina y áreas comunes, compartidos con otros huéspedes." : "La villa es solo para tu grupo ese día: patio, cocina y áreas comunes, sin habitaciones.";
+  $("nota").textContent = n ? "Incluye piscina, patio, cocina y áreas comunes, compartidos con otros huéspedes." : "La villa por el día: piscina, patio, cocina y áreas comunes, sin habitaciones.";
   document.querySelectorAll(".paso").forEach(p => {
     const c = p.dataset.campo, [menos, val, mas] = p.children;
     val.textContent = r[c]; menos.disabled = r[c] <= L[c][0]; mas.disabled = r[c] >= L[c][1];
@@ -83,6 +84,7 @@ function pintar() {
     const d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
     a.textContent = t; b.textContent = dinero(v); d.append(a, b); return d;
   }));
+  $("cancelacion").textContent = `Si cancelas, se cobra el ${TARIFA.cancelacion * 100}% del total (${dinero(c.cancelar)}) y te devolvemos el resto de tu depósito (${dinero(c.devolver)}).`;
   $("especial").textContent = c.especial ? "Te toca un precio especial por habitación. Te lo decimos al confirmar, y el depósito se ajusta." : "";
 }
 
@@ -92,13 +94,14 @@ function mensaje() {
     "Hola, quiero reservar en Villa Los Melos.",
     "Nombre: " + $("nombre").value.trim(),
     n ? "Habitaciones: " + r.habitaciones : "Day Pass",
-    n ? `Llegada: ${larga(r.entrada)}\nSalida: ${larga(r.salida)}` : "Fecha: " + larga(r.entrada),
+    n ? `Llegada: ${larga(r.entrada)}\nSalida: ${larga(r.salida)}` : "Fecha: " + larga(r.entrada) + (conHuespedes() ? " (hay huéspedes ese día)" : ""),
     "Personas: " + r.personas,
     ...c.lineas.map(([t, v]) => `- ${t}: ${dinero(v)}`),
     ...(n && !r.dias ? ["- Sin amigos invitados"] : []),
     "Total estimado: " + dinero(c.total) + (c.especial ? " (falta aplicar el precio especial)" : ""),
     `Depósito (${TARIFA.deposito * 100}%): ${dinero(c.deposito)}`,
     "Al llegar: " + dinero(c.resto),
+    `Si cancelo: se cobra ${dinero(c.cancelar)} (${TARIFA.cancelacion * 100}% del total) y me devuelven ${dinero(c.devolver)}`,
   ].join("\n");
 }
 function enlace() {

@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const API = "https://api.github.com/repos/Villalosmelos/villalosmelos.github.io/contents/ocupadas.json";
 const hoy = iso(new Date());
 let clave = localStorage.getItem("clave-panel") || "", sha = "", guardadas = new Map(), marcadas = new Map(), ocupado = false, pincel = HAB;
-const EXPLICA = { 4: "Para un Day Pass, privacidad total o las 4 habitaciones. Cierra el día completo.", 0: "Deja el día disponible para todo." };
+const EXPLICA = { 4: "Para un Day Pass confirmado, privacidad total o las 4 habitaciones. Cierra el día completo.", 0: "Deja el día disponible para todo." };
 let mes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
 async function pedir(opciones = {}) {
@@ -23,7 +23,7 @@ const cambiadas = () => [...new Set([...guardadas.keys(), ...marcadas.keys()])].
 
 function pintar() {
   document.querySelectorAll("[data-n]").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.n) === pincel));
-  $("explica").textContent = EXPLICA[pincel] || `${pincel === 1 ? "1 habitación rentada" : pincel + " habitaciones rentadas"} esa noche. ${HAB - pincel === 1 ? "Queda 1" : "Quedan " + (HAB - pincel)} para otros clientes y se bloquea el Day Pass.`;
+  $("explica").textContent = EXPLICA[pincel] || `${pincel === 1 ? "1 habitación rentada" : pincel + " habitaciones rentadas"} esa noche. ${HAB - pincel === 1 ? "Queda 1" : "Quedan " + (HAB - pincel)} para otros clientes y el Day Pass sigue disponible. Si pagaron privacidad total, marca «Todo ocupado».`;
   $("mes").textContent = mes.toLocaleDateString("es-DO", { month: "long", year: "numeric" });
   $("antes").disabled = iso(mes) <= hoy;
   const foco = document.activeElement?.dataset?.dia;

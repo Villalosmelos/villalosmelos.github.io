@@ -32,7 +32,7 @@
       <div class="calcab"><button type="button" id="antes" aria-label="Mes anterior">‹</button><strong id="mes" aria-live="polite"></strong><button type="button" id="despues" aria-label="Mes siguiente">›</button></div>
       <div class="sem" aria-hidden="true"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i></div>
       <div id="dias" class="dias"></div>
-      <p class="leyenda"><i aria-hidden="true"></i>No disponible<span id="ley-pocas"><i class="pocas" aria-hidden="true"></i>Quedan pocas habitaciones</span></p>
+      <p class="leyenda"><i aria-hidden="true"></i>No disponible<span id="ley-pocas"><i class="pocas" aria-hidden="true"></i><b id="ley-texto"></b></span></p>
       <p id="ayuda" class="ayuda" aria-live="polite"></p>
     </div>
     <div class="fila" id="f-habitaciones"><span>Habitaciones</span><div class="paso" data-campo="habitaciones"></div></div>
@@ -46,7 +46,8 @@
     <div class="cuenta" aria-live="polite"><div id="lineas"></div><div class="total"><span>Total estimado</span><b id="total"></b></div><div id="deposito"></div><p id="especial"></p></div>
     <button type="button" id="enviar" class="principal"></button>
     <p id="aviso" class="aviso" role="alert"></p>
-    <p class="nota">Tu fecha queda apartada cuando la confirmemos y recibamos el depósito. Te decimos cómo pagarlo por WhatsApp.</p>
+    <p class="nota">Tu fecha queda apartada cuando la confirmemos y recibamos el depósito. Lo pagas con el método que prefieras y lo coordinamos por WhatsApp.</p>
+    <p class="nota" id="cancelacion"></p>
   </section>
   <section>
     <h2>Conoce la villa</h2>
