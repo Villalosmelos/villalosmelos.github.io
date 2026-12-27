@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const API = "https://api.github.com/repos/Villalosmelos/villalosmelos.github.io/contents/ocupadas.json";
 const hoy = iso(new Date());
 let clave = localStorage.getItem("clave-panel") || "", sha = "", guardadas = new Map(), marcadas = new Map(), ocupado = false, pincel = "4";
-const EXPLICA = { 4: "Para privacidad total o las 4 habitaciones. Cierra el día completo.", D: "Day Pass rentado. Nadie más puede pedir Day Pass ese día, pero sí habitaciones para esa noche: entran cuando salga el grupo.", 0: "Deja el día disponible para todo." };
+const EXPLICA = { 4: "Para privacidad total o las 4 habitaciones. Cierra el día completo.", D: "Day Pass rentado. Nadie más puede pedir Day Pass ese día, pero sí habitaciones para esa noche: entran de 8:00 a 9:00 p. m., cuando ya salió el grupo.", 0: "Deja el día disponible para todo." };
 let mes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
 async function pedir(opciones = {}) {

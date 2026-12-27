@@ -1,21 +1,19 @@
 // Cálculo según el tarifario de Villa Los Melos. Sin pantalla, para poder probarlo aparte.
 function calcular(r, T) {
   const lineas = [];
-  let especial = false;
   if (r.tipo === "daypass") {
     lineas.push(["Day Pass, villa completa", T.dayPass]);
   } else {
     const cada = T.habitacionNoche[r.habitaciones - 1];
     lineas.push([`${r.habitaciones} hab. × ${r.noches} ${r.noches === 1 ? "noche" : "noches"} a US$${cada}`, r.habitaciones * r.noches * cada]);
-    if (r.dias > 0) lineas.push([`${r.dias} ${r.dias === 1 ? "día" : "días"} con amigos invitados`, r.dias * T.diaHuesped]);
-    especial = r.noches >= 3;
+    if (r.dias > 0) lineas.push([`${r.dias} ${r.dias === 1 ? "día completo" : "días completos"}`, r.dias * T.diaHuesped]);
   }
   // El Day Pass ya es exclusivo: la privacidad solo se cobra con habitaciones.
   if (r.privacidad && r.tipo === "noches") lineas.push(["Privacidad total", T.privacidad]);
   if (r.espuma) lineas.push(["Máquina de espuma", T.espuma]);
   const total = lineas.reduce((s, l) => s + l[1], 0), deposito = Math.round(total * T.deposito * 100) / 100;
   const cancelar = Math.round(total * T.cancelacion * 100) / 100;
-  return { lineas, total, especial, deposito, resto: total - deposito, cancelar, devolver: deposito - cancelar };
+  return { lineas, total, deposito, resto: total - deposito, cancelar, devolver: deposito - cancelar };
 }
 const dinero = n => "US$" + (Number.isInteger(n) ? n : n.toFixed(2));
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

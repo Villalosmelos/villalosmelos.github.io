@@ -37,15 +37,15 @@
     </div>
     <div class="fila" id="f-habitaciones"><span>Habitaciones<small>1 por US$100, 2 a US$90 cada una, 3 o más a US$80 cada una</small></span><div class="paso" data-campo="habitaciones"></div></div>
     <p id="quedan" class="nota" role="status" hidden></p>
-    <div class="fila" id="f-dias"><span>Días con amigos invitados<small>US$150 por día</small></span><div class="paso" data-campo="dias"></div></div>
-    <p id="sindias" class="nota" role="status" hidden>Tú y los huéspedes usan la piscina y el patio sin pagar extra. Los amigos que no se hospedan no tienen acceso, a menos que agregues los días que vienen.</p>
-    <div class="fila"><span>Personas</span><div class="paso" data-campo="personas"></div></div>
+    <div class="fila" id="f-dias"><span>Días completos<small>US$150 por día, con piscina, patio y amigos invitados</small></span><div class="paso" data-campo="dias"></div></div>
+    <p id="sindias" class="nota" role="status" hidden></p>
+    <div class="fila"><span id="l-personas">Personas</span><div class="paso" data-campo="personas"></div></div>
     <label class="fila" id="f-privacidad"><span>Privacidad total<small>La villa no se renta a otro grupo. +US$200</small></span><input type="checkbox" id="privacidad" role="switch"></label>
     <label class="fila"><span>Máquina de espuma<small>Se paga aparte. +US$30</small></span><input type="checkbox" id="espuma" role="switch"></label>
     <label class="campo">Tu nombre<input id="nombre" autocomplete="name" maxlength="60"></label>
     <label class="campo">¿Qué van a celebrar? (opcional)<select id="evento"><option value="">Elige una opción</option><option>Cumpleaños</option><option>Reunión familiar</option><option>Día con amigos</option><option>Boda o compromiso</option><option>Actividad de trabajo o iglesia</option><option>Descanso</option><option>Otro</option></select></label>
     <label class="campo">Comentarios (opcional)<textarea id="comentarios" rows="3" maxlength="300" placeholder="Ej.: llevamos niños, queremos decoración"></textarea></label>
-    <div class="cuenta" aria-live="polite"><div id="lineas"></div><div class="total"><span>Total estimado</span><b id="total"></b></div><div id="deposito"></div><p id="especial"></p></div>
+    <div class="cuenta" aria-live="polite"><div id="lineas"></div><div class="total"><span>Total estimado</span><b id="total"></b></div><div id="deposito"></div></div>
     <button type="button" id="enviar" class="principal"></button>
     <p id="aviso" class="aviso" role="alert"></p>
     <p class="nota">Tu fecha queda apartada cuando la confirmemos y recibamos el depósito. Lo pagas con el método que prefieras y lo coordinamos por WhatsApp.</p>
