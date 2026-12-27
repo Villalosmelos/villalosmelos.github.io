@@ -98,7 +98,7 @@ function pintar() {
     a.textContent = t; b.textContent = dinero(v); d.append(a, b); return d;
   }));
   $("cancelacion").textContent = `Puedes cancelar en cualquier momento. Si cancelas, se cobra el ${TARIFA.cancelacion * 100}% del total (${dinero(c.cancelar)}) y te devolvemos el resto de tu depósito (${dinero(c.devolver)}).`;
-  $("especial").textContent = c.especial ? "Te toca un precio especial por habitación. Te lo decimos al confirmar, y el depósito se ajusta." : "";
+  $("especial").textContent = c.especial ? "Por quedarte 3 noches o más te toca un precio especial. Te lo decimos al confirmar, y el depósito se ajusta." : "";
 }
 
 function mensaje() {
