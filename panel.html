@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Panel Los Melos</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0b6f80">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Panel Melos">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <section>
+    <h2>Fechas de la villa</h2>
+    <form id="entrar" hidden>
+      <p>Pega tu clave de GitHub. Se guarda solo en este celular.</p>
+      <label class="campo">Clave<input id="clave" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required></label>
+      <p><button class="principal">Entrar</button></p>
+    </form>
+    <div id="panel" hidden>
+      <p>Toca un día para marcarlo como ocupado. Tócalo otra vez para dejarlo libre.</p>
+      <div class="cal">
+        <div class="calcab"><button type="button" id="antes" aria-label="Mes anterior">‹</button><strong id="mes" aria-live="polite"></strong><button type="button" id="despues" aria-label="Mes siguiente">›</button></div>
+        <div class="sem" aria-hidden="true"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i></div>
+        <div id="dias" class="dias"></div>
+        <p class="leyenda"><i aria-hidden="true"></i>Ocupado</p>
+      </div>
+      <p id="cambios" class="nota" aria-live="polite"></p>
+      <button type="button" id="guardar" class="principal">Guardar cambios</button>
+      <p class="nota"><a href="./">Ver la app de clientes</a></p>
+      <button type="button" id="salir" class="boton">Salir de este celular</button>
+    </div>
+    <p id="estado" class="aviso" role="status"></p>
+  </section>
+</main>
+<script src="tarifa.js"></script><script src="panel.js"></script>
+</body>
+</html>

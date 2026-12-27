@@ -34,7 +34,8 @@ function calendario() {
     b.disabled = d < hoy || (ocupado && !comoSalida);
     const sel = d === r.entrada || d === r.salida;
     if (sel) b.className = "sel"; else if (r.salida && d > r.entrada && d < r.salida) b.className = "medio";
-    b.setAttribute("aria-label", larga(d) + (ocupado ? ", ocupado" : "")); b.setAttribute("aria-pressed", sel);
+    if (ocupado && d >= hoy && !sel) b.classList.add("ocupado");
+    b.setAttribute("aria-label", larga(d) + (ocupado ? ", no disponible" : "")); b.setAttribute("aria-pressed", sel);
     b.onclick = () => elegir(d);
     caja.append(b);
     if (d === foco) b.focus({ preventScroll: true });
@@ -109,6 +110,20 @@ $("enviar").onclick = () => { const f = falta(); $("aviso").textContent = f; if 
 $("mapa").href = VILLA.mapa;
 for (const [n, visible] of VILLA.telefonos) { const a = document.createElement("a"); a.className = "boton"; a.href = "tel:+" + n; a.textContent = "Llamar al " + visible; $("contacto").append(a); }
 pintar();
+
+// Fechas no disponibles
+async function cargarOcupadas() {
+  try {
+    const f = await fetch("ocupadas.json", { cache: "no-cache" });
+    if (!f.ok) throw 0;
+    VILLA.ocupadas = await f.json();
+  } catch { if (!VILLA.ocupadas.length) $("aviso").textContent = "No pudimos cargar las fechas ocupadas. Te confirmamos la tuya por WhatsApp."; return; }
+  const choca = r.entrada && (r.salida ? !rangoLibre(r.entrada, r.salida, VILLA.ocupadas) : VILLA.ocupadas.includes(r.entrada));
+  if (choca) { r.entrada = r.salida = null; $("aviso").textContent = "Esa fecha ya no está disponible. Elige otra."; }
+  pintar();
+}
+cargarOcupadas();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) cargarOcupadas(); });
 
 // Instalación
 const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
